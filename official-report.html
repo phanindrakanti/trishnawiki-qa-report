@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrishnaWiki — Official Automation Test Report</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --pass: #16a34a;
+      --pass-soft: #f0fdf4;
+      --fail: #dc2626;
+      --fail-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    /* Top Branded Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 36px 24px 64px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .badge-official {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn-light { background: #ffffff; color: #0f172a; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-top: -38px;
+      padding: 0 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .val-pass { color: var(--pass); }
+    .val-fail { color: var(--fail); }
+    .val-primary { color: var(--primary); }
+
+    /* Main Sections */
+    .main {
+      padding: 24px 24px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .card-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 10px 0 12px;
+    }
+
+    .progress-pass { background: var(--pass); height: 100%; }
+    .progress-fail { background: var(--fail); height: 100%; }
+
+    .legend {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    /* Metadata Grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      font-size: 13px;
+    }
+
+    .meta-item strong {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--primary); }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-pass { background: var(--pass-soft); color: var(--pass); }
+    .pill-fail { background: var(--fail-soft); color: var(--fail); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+
+    .suite-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* Footer */
+    .signoff {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .hero { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 24px; }
+      .kpi-grid { margin-top: 16px; padding: 0; }
+      .main { padding: 16px 0; }
+      .hero-actions, .controls { display: none; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="hero">
+    <div class="container hero-top">
+      <div>
+        <span class="badge-official">Official QA Execution Report</span>
+        <h1>TrishnaWiki Automation Test Report</h1>
+        <p>End-to-End Playwright Test Suite &bull; Environment: <strong>https://dev.trishna.wiki/</strong></p>
+      </div>
+      <div class="hero-actions">
+        <a href="index.html" class="btn btn-outline">Open Raw Playwright Report</a>
+        <button onclick="window.print()" class="btn btn-light">Print / Save as PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI Cards -->
+  <section class="container kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Executed</div>
+      <div class="kpi-value val-primary">23</div>
+      <div class="kpi-sub">Chromium (1 worker)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Passed</div>
+      <div class="kpi-value val-pass">22</div>
+      <div class="kpi-sub">0 Flaky &bull; 0 Skipped</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Expected Failures</div>
+      <div class="kpi-value val-fail">1</div>
+      <div class="kpi-sub">Known Q&amp;A upvote/downvote bug</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Pass Rate</div>
+      <div class="kpi-value">95.7%</div>
+      <div class="kpi-sub">Total Duration: 1.3m</div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container main">
+
+    <!-- Executive Summary -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Execution Summary</h2>
+        <span class="pill pill-pass">Release Ready (1 Known Issue)</span>
+      </div>
+      <div class="card-body">
+        <div class="progress-track" aria-label="Test pass rate progress bar">
+          <div class="progress-pass" style="width: 95.65%;"></div>
+          <div class="progress-fail" style="width: 4.35%;"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background: var(--pass);"></i> Passed: 22 (95.7%)</span>
+          <span><i class="dot" style="background: var(--fail);"></i> Known Bug / Failed: 1 (4.3%)</span>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 18px 0;" />
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <strong>Prepared By</strong>
+            Phanindra Kantimukkala (QA Automation)
+          </div>
+          <div class="meta-item">
+            <strong>Reviewed / Submitted To</strong>
+            Surya garu (Product Owner)
+          </div>
+          <div class="meta-item">
+            <strong>Execution Date</strong>
+            December 22, 2026
+          </div>
+          <div class="meta-item">
+            <strong>Framework &amp; Browser</strong>
+            Playwright &bull; Chromium (Headed / CI-Ready)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test Case Details -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Test Suite Breakdown</h2>
+        <div class="controls">
+          <input type="text" id="searchBox" class="search-input" placeholder="Search test name or spec..." />
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="passed">Passed</button>
+          <button class="filter-btn" data-filter="failed">Known Issue</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="resultsTable">
+          <thead>
+            <tr>
+              <th>Suite / Spec File</th>
+              <th>Test Scenario</th>
+              <th>Status</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-status="passed">
+              <td><span class="suite-tag">edit-latest-trishna.spec.ts</span></td>
+              <td>1. Basic Information: add people, collaborators, status, mode, tags limit, and save</td>
+              <td><span class="pill pill-pass">PASSED</span></td>
+              <td>25.1s</td>
+            </tr>
+            <tr data-status="passed">
+              <td><span class="suite-tag">edit-latest-trishna.spec.ts</span></td>
+              <td>2. Media: upload valid photos, reject &gt;5MB photo, and add audio/video links</td>
+              <td><span class="pill pill-pass">PASSED</span></td>
+              <td>12.6s</td>
+            </tr>
+            <tr data-status="passed">
+              <td><span class="suite-tag">edit-latest-trishna.spec.ts</span></td>
+              <td>3. Q&amp;A Insights: import CSV and save</td>
+              <td><span class="pill pill-pass">PASSED</span></td>
+              <td>14.1s</td>
+            </tr>
+            <tr data-status="passed">
+              <td><span class="suite-tag">edit-latest-trishna.spec.ts</span></td>
+              <td>4. Questions of Curiosity: seed, pick into Q&amp;A, edit, delete, and save</td>
+              <td><span class="pill pill-pass">PASSED</span></td>
+              <td>14.2s</td>
+            </tr>
+            <tr data-status="passed">
+              <td><span class="suite-tag">edit-latest-trishna.spec.ts</span></td>
+              <td>5. Cleanup: reset and remove test data from all tabs</td>
+              <td><span class="pill pill-pass">PASSED</span></td>
+              <td>10.2s</td>
+            </tr>
+            <tr data-status="failed">
+              <td><span class="suite-tag">view-latest-trishna.spec.ts</span></td>
+              <td>8. Signed-in user can upvote and downvote Q&amp;A <em>(Known Defect)</em></td>
+              <td><span class="pill pill-fail">FAILED (EXPECTED)</span></td>
+              <td>12.7s</td>
+            </tr>
+            <tr data-status="passed">
+              <td><span class="suite-tag">view-latest-trishna.spec.ts</span></td>
+              <td>View Trishna workflows (remaining tests)</td>
+              <td><span class="pill pill-pass">PASSED</span></td>
+              <td>&mdash;</td>
+            </tr>
+            <tr data-status="passed">
+              <td><span class="suite-tag">home.spec.ts</span></td>
+              <td>Home page load &amp; navigation checks</td>
+              <td><span class="pill pill-pass">PASSED</span></td>
+              <td>2.5s &ndash; 3.3s</td>
+            </tr>
+            <tr data-status="passed">
+              <td><span class="suite-tag">login.spec.ts</span></td>
+              <td>Authentication &amp; session login checks</td>
+              <td><span class="pill pill-pass">PASSED</span></td>
+              <td>5.6s</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sign-off Footer -->
+    <div class="card">
+      <div class="card-body signoff">
+        <div>
+          <strong>Note:</strong> For full Playwright step timelines, DOM snapshots, and traces, click <em>Open Raw Playwright Report</em> in the top-right corner.
+        </div>
+        <div>
+          <strong>TrishnaWiki QA</strong> &bull; Automated Verification
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const searchBox = document.getElementById('searchBox');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const rows = document.querySelectorAll('#resultsTable tbody tr');
+    let activeFilter = 'all';
+
+    function applyFilters() {
+      const q = searchBox.value.toLowerCase().trim();
+      rows.forEach(row => {
+        const status = row.getAttribute('data-status');
+        const text = row.textContent.toLowerCase();
+        const matchesFilter = activeFilter === 'all' || status === activeFilter;
+        const matchesSearch = !q || text.includes(q);
+        row.style.display = matchesFilter && matchesSearch ? '' : 'none';
+      });
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.getAttribute('data-filter');
+        applyFilters();
+      });
+    });
+
+    searchBox.addEventListener('input', applyFilters);
+  </script>
+</body>
+</html>
